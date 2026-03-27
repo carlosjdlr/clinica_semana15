@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Citas Médicas – ClínicaSalud{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📅 Citas Médicas <span class="badge bg-success">MySQL</span></h2>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('reporte_citas_pdf') }}" class="btn btn-danger" target="_blank">
+        📄 Reporte PDF
+      </a>
+      <a href="{{ url_for('cita_nueva') }}" class="btn btn-success">➕ Nueva Cita</a>
+    </div>
+  </div>
+
+  {% if citas %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th><th>Paciente</th><th>Especialidad</th>
+          <th>Fecha</th><th>Hora</th><th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in citas %}
+        <tr>
+          <td>{{ c.id_cita }}</td>
+          <td><strong>{{ c.paciente_completo }}</strong></td>
+          <td><span class="badge bg-secondary">{{ c.especialidad }}</span></td>
+          <td>{{ c.fecha.strftime('%d/%m/%Y') if c.fecha else '—' }}</td>
+          <td>{{ c.hora | string | truncate(5, True, '') }}</td>
+          <td>
+            <span class="badge bg-{{ c.estado_color }}">{{ c.estado }}</span>
+          </td>
+          <td class="text-center">
+            <a href="{{ url_for('cita_editar', id_cita=c.id_cita) }}"
+               class="btn btn-sm btn-outline-warning me-1">✏️</a>
+            <form method="POST"
+                  action="{{ url_for('cita_eliminar', id_cita=c.id_cita) }}"
+                  class="d-inline"
+                  onsubmit="return confirm('¿Eliminar esta cita?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small">{{ citas | length }} cita(s) registrada(s).</p>
+  {% else %}
+  <div class="alert alert-info">No hay citas registradas.
+    <a href="{{ url_for('cita_nueva') }}">¿Agendar una?</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

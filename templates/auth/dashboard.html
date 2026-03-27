@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – ClínicaSalud{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Bienvenida -->
+  <div class="p-4 mb-4 rounded-3 text-white"
+       style="background:linear-gradient(135deg,#0d6efd,#0a58ca)">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="fw-bold mb-1">👋 Bienvenido, {{ current_user.nombre }}</h2>
+        <p class="mb-0 opacity-75">
+          Rol: <strong>{{ current_user.rol | title }}</strong> ·
+          {{ current_user.email }}
+        </p>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-light">
+        🚪 Cerrar sesión
+      </a>
+    </div>
+  </div>
+
+  <!-- Estadísticas SQLite -->
+  <h5 class="mb-3 text-muted">📊 Resumen del sistema</h5>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-primary">
+        <div style="font-size:2rem">👥</div>
+        <h3 class="text-primary">{{ stats.total_pacientes }}</h3>
+        <small class="text-muted">Pacientes (SQLite)</small>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-success">
+        <div style="font-size:2rem">🩺</div>
+        <h3 class="text-success">{{ stats.por_especialidad | length }}</h3>
+        <small class="text-muted">Especialidades activas</small>
+      </div>
+    </div>
+    {% if stats_my %}
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-warning">
+        <div style="font-size:2rem">🗄️</div>
+        <h3 class="text-warning">{{ stats_my.total_pacientes }}</h3>
+        <small class="text-muted">Pacientes (MySQL)</small>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3 border-info">
+        <div style="font-size:2rem">👤</div>
+        <h3 class="text-info">{{ stats_my.total_usuarios }}</h3>
+        <small class="text-muted">Usuarios MySQL</small>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Accesos rápidos -->
+  <h5 class="mb-3 text-muted">⚡ Accesos rápidos</h5>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <h6>🏥 Pacientes (SQLite)</h6>
+        <p class="text-muted small">Gestión completa de pacientes.</p>
+        <a href="{{ url_for('pacientes_lista') }}" class="btn btn-primary btn-sm mt-auto">Ver Pacientes</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <h6>💊 Inventario</h6>
+        <p class="text-muted small">Medicamentos y persistencia de archivos.</p>
+        <a href="{{ url_for('datos') }}" class="btn btn-warning btn-sm mt-auto">Ver Inventario</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <h6>🗄️ Panel MySQL</h6>
+        <p class="text-muted small">Usuarios, pacientes y medicamentos en MySQL.</p>
+        <a href="{{ url_for('mysql_estado') }}" class="btn btn-success btn-sm mt-auto">Panel MySQL</a>
+      </div>
+    </div>
+    {% if current_user.rol == 'admin' %}
+    <div class="col-md-4">
+      <div class="card p-3 h-100 border-danger">
+        <h6>🔒 Admin – Usuarios</h6>
+        <p class="text-muted small">Panel de administración de usuarios.</p>
+        <a href="{{ url_for('admin_usuarios') }}" class="btn btn-danger btn-sm mt-auto">Administrar</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
